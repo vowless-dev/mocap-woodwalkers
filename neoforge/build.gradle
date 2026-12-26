@@ -1,0 +1,36 @@
+plugins
+{
+	id "net.neoforged.moddev" version "${neoforge_moddev_version}"
+}
+
+neoForge
+{
+	version = neoforge_version
+
+	runs
+	{
+		client { client() }
+		server { server() }
+		gameTestServer { type = "gameTestServer" }
+	}
+
+	mods
+	{
+		"${mod_id}" { sourceSet sourceSets.main }
+	}
+}
+
+// Plays the test of the Fabric version: "gradlew :neoforge:runClient -PclientTest"
+if (project.hasProperty("clientTest"))
+{
+	sourceSets.main.java.srcDir "src/clientTest/java"
+	sourceSets.main.java.srcDir rootProject.file("fabric/src/gametest/java")
+	sourceSets.main.java.exclude "**/HarnessRunner.java"
+}
+
+dependencies
+{
+	// Mocap Plus, Woodwalkers, Remorphed and CraftedCore, see README
+	implementation fileTree(dir: rootProject.file("libs/neoforge"), include: "*.jar")
+	compileOnly fileTree(dir: rootProject.file("libs/nested"), include: "*.jar") // libraries from inside of the mods
+}

@@ -1,0 +1,28 @@
+plugins
+{
+	id "net.fabricmc.fabric-loom-remap" version "${fabric_loom_version}"
+}
+
+repositories
+{
+	maven { url = "https://repo.spongepowered.org/repository/maven-public" }
+}
+
+dependencies
+{
+	minecraft "com.mojang:minecraft:${minecraft_version}"
+	mappings loom.officialMojangMappings()
+
+	modCompileOnly "net.fabricmc:fabric-loader:${fabric_loader_version}"
+	modCompileOnly "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}" // not used, but CraftedCore is remapped wrong without it
+	compileOnly "org.spongepowered:mixin:0.8.5:processor"
+
+	// Mocap Plus, Woodwalkers, Remorphed and CraftedCore, see README
+	modCompileOnly fileTree(dir: rootProject.file("libs/fabric"), include: "*.jar")
+	compileOnly fileTree(dir: rootProject.file("libs/nested"), include: "*.jar") // libraries from inside of the mods
+}
+
+loom
+{
+	mixin.useLegacyMixinAp = false
+}
