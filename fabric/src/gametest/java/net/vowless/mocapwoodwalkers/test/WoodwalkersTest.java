@@ -47,7 +47,7 @@ public class WoodwalkersTest implements FabricClientGameTest
 			minecraft.options.pauseOnLostFocus = false;
 			minecraft.getSoundManager().addListener(new SoundEventListener()
 			{
-				@Override public void onPlaySound(SoundInstance sound, WeighedSoundEvents events, float range)
+				@Override public void onPlaySound(SoundInstance sound, WeighedSoundEvents events)
 				{
 					SOUNDS.merge(sound.getLocation().getPath(), 1, Integer::sum);
 				}

@@ -21,7 +21,7 @@ public class Morph implements MocapStateAction
 	// These belong to the player and not to the look of the mob, many of them change every tick
 	private static final List<String> IGNORED_TAGS = List.of("UUID", "Pos", "Motion", "Rotation", "FallDistance", "Fire", "Air",
 			"OnGround", "PortalCooldown", "Invulnerable", "NoGravity", "FallFlying", "HurtTime", "HurtByTimestamp", "DeathTime",
-			"TicksFrozen", "Passengers", "Brain", "leash");
+			"TicksFrozen", "Passengers", "Brain", "Leash");
 
 	private final String type;
 	private final String nbt;

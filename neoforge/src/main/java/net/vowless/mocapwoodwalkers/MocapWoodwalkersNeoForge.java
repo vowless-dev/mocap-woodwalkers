@@ -1,8 +1,8 @@
 package net.vowless.mocapwoodwalkers;
 
-import net.neoforged.fml.common.Mod;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.tick.ServerTickEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.TickEvent;
 
 @Mod(MocapWoodwalkers.MOD_ID)
 public class MocapWoodwalkersNeoForge
@@ -10,6 +10,9 @@ public class MocapWoodwalkersNeoForge
 	public MocapWoodwalkersNeoForge()
 	{
 		MocapWoodwalkers.init();
-		NeoForge.EVENT_BUS.addListener(ServerTickEvent.Post.class, (event) -> ActorMorphs.onEndTick(event.getServer()));
+		MinecraftForge.EVENT_BUS.addListener((TickEvent.ServerTickEvent event) ->
+		{
+			if (event.phase == TickEvent.Phase.END) { ActorMorphs.onEndTick(event.getServer()); }
+		});
 	}
 }
