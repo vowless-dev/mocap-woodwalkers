@@ -1,5 +1,9 @@
 package net.vowless.mocapwoodwalkers.test;
 
+import dev.tocraft.craftedcore.platform.PlatformData;
+import dev.tocraft.walkers.api.PlayerAbilities;
+import dev.tocraft.walkers.api.PlayerShape;
+import dev.tocraft.walkers.api.variant.ShapeType;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.resources.sounds.SoundInstance;
@@ -8,22 +12,20 @@ import net.minecraft.client.sounds.WeighedSoundEvents;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.animal.Sheep;
-import net.minecraft.world.entity.animal.Wolf;
+import net.minecraft.world.entity.animal.sheep.Sheep;
+import net.minecraft.world.entity.animal.wolf.Wolf;
 import net.minecraft.world.entity.monster.Slime;
 import net.minecraft.world.entity.monster.warden.Warden;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.entity.projectile.SmallFireball;
+import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
+import net.minecraft.world.level.storage.TagValueOutput;
 import net.vowless.mocapwoodwalkers.test.harness.ClientGameTestContext;
 import net.vowless.mocapwoodwalkers.test.harness.FabricClientGameTest;
 import net.vowless.mocapwoodwalkers.test.harness.TestSingleplayerContext;
-import tocraft.craftedcore.platform.PlatformData;
-import tocraft.walkers.api.PlayerAbilities;
-import tocraft.walkers.api.PlayerShape;
-import tocraft.walkers.api.variant.ShapeType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,7 +51,7 @@ public class WoodwalkersTest implements FabricClientGameTest
 			{
 				@Override public void onPlaySound(SoundInstance sound, WeighedSoundEvents events, float range)
 				{
-					SOUNDS.merge(sound.getLocation().getPath(), 1, Integer::sum);
+					SOUNDS.merge(sound.getIdentifier().getPath(), 1, Integer::sum);
 				}
 			});
 		});
@@ -59,8 +61,12 @@ public class WoodwalkersTest implements FabricClientGameTest
 			ctx.waitTicks(100);
 			command(ctx, world, "gamemode creative");
 			command(ctx, world, "time set noon");
-			command(ctx, world, "gamerule doMobSpawning false");
-			command(ctx, world, "kill @e[type=!player]");
+			command(ctx, world, "gamerule spawn_mobs false");
+			for (int i = 0; i < 4; i++) // slimes split when they die
+			{
+				command(ctx, world, "kill @e[type=!player]");
+				ctx.waitTicks(25);
+			}
 			command(ctx, world, "mocap settings recording start_instantly true");
 
 			List<String> morphs = recordMorphs(ctx, world);
@@ -384,7 +390,9 @@ public class WoodwalkersTest implements FabricClientGameTest
 	{
 		return world.getServer().computeOnServer((server) ->
 		{
-			CompoundTag nbt = player(server).saveWithoutId(new CompoundTag()), result = new CompoundTag();
+			TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, server.registryAccess());
+			player(server).saveWithoutId(output);
+			CompoundTag nbt = output.buildResult(), result = new CompoundTag();
 			for (String key : List.of("UnlockedShape", "CurrentShape", "remorphed", "walkersHealth", "attributes", "Health", "abilities"))
 			{
 				if (nbt.contains(key)) { result.put(key, nbt.get(key)); }
@@ -396,7 +404,7 @@ public class WoodwalkersTest implements FabricClientGameTest
 
 	private static ServerPlayer actorOrNull(MinecraftServer server)
 	{
-		return player(server).serverLevel().players().stream().filter((p) -> p != player(server)).findFirst().orElse(null);
+		return player(server).level().players().stream().filter((p) -> p != player(server)).findFirst().orElse(null);
 	}
 
 	private static ServerPlayer actor(MinecraftServer server)

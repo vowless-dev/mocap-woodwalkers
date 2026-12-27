@@ -1,6 +1,5 @@
 package net.vowless.mocapwoodwalkers.test.harness;
 
-import net.minecraft.client.gui.screens.GenericMessageScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -53,8 +52,8 @@ public class TestSingleplayerContext implements AutoCloseable
 	{
 		context.runOnClient((minecraft) ->
 		{
-			minecraft.level.disconnect();
-			minecraft.disconnect(new GenericMessageScreen(Component.translatable("menu.savingLevel")));
+			minecraft.level.disconnect(Component.translatable("menu.savingLevel"));
+			minecraft.disconnectWithSavingScreen();
 			minecraft.setScreen(new TitleScreen());
 		});
 		context.waitTicks(10);

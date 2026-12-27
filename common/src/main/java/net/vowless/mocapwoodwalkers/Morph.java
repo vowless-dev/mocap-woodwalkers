@@ -1,17 +1,22 @@
 package net.vowless.mocapwoodwalkers;
 
+import dev.tocraft.walkers.api.PlayerShape;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.storage.TagValueInput;
+import net.minecraft.world.level.storage.TagValueOutput;
+import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.phys.Vec3;
 import net.mt1006.mocap.api.v1.extension.MocapRecordingData;
 import net.mt1006.mocap.api.v1.extension.actions.MocapActionContext;
 import net.mt1006.mocap.api.v1.extension.actions.MocapStateAction;
 import org.jetbrains.annotations.Nullable;
-import tocraft.walkers.api.PlayerShape;
 
 import java.util.List;
 
@@ -19,8 +24,9 @@ import java.util.List;
 public class Morph implements MocapStateAction
 {
 	// These belong to the player and not to the look of the mob, many of them change every tick
-	private static final List<String> IGNORED_TAGS = List.of("UUID", "Pos", "Motion", "Rotation", "FallDistance", "Fire", "Air",
+	private static final List<String> IGNORED_TAGS = List.of("UUID", "Pos", "Motion", "Rotation", "fall_distance", "Fire", "Air",
 			"OnGround", "PortalCooldown", "Invulnerable", "NoGravity", "FallFlying", "HurtTime", "HurtByTimestamp", "DeathTime",
+			"ticks_since_last_hurt_by_mob", "last_hurt_by_player_memory_time", "current_impulse_context_reset_grace_time",
 			"TicksFrozen", "Passengers", "Brain", "leash");
 
 	private final String type;
@@ -44,7 +50,9 @@ public class Morph implements MocapStateAction
 		LivingEntity shape = PlayerShape.getCurrentShape(player);
 		if (shape == null) { return new Morph("", ""); }
 
-		CompoundTag tag = shape.saveWithoutId(new CompoundTag());
+		TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, player.registryAccess());
+		shape.saveWithoutId(output);
+		CompoundTag tag = output.buildResult();
 		IGNORED_TAGS.forEach(tag::remove);
 		return new Morph(EntityType.getKey(shape.getType()).toString(), tag.toString());
 	}
@@ -95,19 +103,19 @@ public class Morph implements MocapStateAction
 	{
 		if (type.isEmpty()) { return PlayerShape.updateShapes(actor, null); }
 
-		CompoundTag tag = TagParser.parseTag(nbt);
+		ValueInput tag = TagValueInput.create(ProblemReporter.DISCARDING, actor.registryAccess(), TagParser.parseCompoundFully(nbt));
 		if (oldShape != null && EntityType.getKey(oldShape.getType()).toString().equals(type))
 		{
 			// updateShapes would also change health and dismount the actor
 			oldShape.load(tag);
 			ActorMorphs.updateShape(actor, oldShape);
 			actor.refreshDimensions();
-			actor.serverLevel().players().forEach((player) -> PlayerShape.sync(actor, player));
+			actor.level().players().forEach((player) -> PlayerShape.sync(actor, player));
 			return true;
 		}
 
 		EntityType<?> entityType = EntityType.byString(type).orElse(null);
-		if (entityType == null || !(entityType.create(actor.level()) instanceof LivingEntity shape))
+		if (entityType == null || !(entityType.create(actor.level(), EntitySpawnReason.COMMAND) instanceof LivingEntity shape))
 		{
 			MocapWoodwalkers.LOGGER.warn("Unknown mob \"{}\", the mod that adds it may be missing", type);
 			return false;

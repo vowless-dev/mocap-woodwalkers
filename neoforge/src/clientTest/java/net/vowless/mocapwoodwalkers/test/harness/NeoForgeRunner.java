@@ -1,5 +1,6 @@
 package net.vowless.mocapwoodwalkers.test.harness;
 
+import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -13,6 +14,12 @@ import net.vowless.mocapwoodwalkers.test.WoodwalkersTest;
 public class NeoForgeRunner
 {
 	private static boolean started = false;
+
+	static
+	{
+		// NeoForge refuses synced data that Woodwalkers adds to wolves, but only in development. Real games just show a warning
+		SharedConstants.IS_RUNNING_IN_IDE = false;
+	}
 
 	@SubscribeEvent public static void onServerTick(ServerTickEvent.Post event)
 	{
