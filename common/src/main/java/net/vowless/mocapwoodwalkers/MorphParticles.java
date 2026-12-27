@@ -3,7 +3,7 @@ package net.vowless.mocapwoodwalkers;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import net.mt1006.mocap.api.v1.extension.MocapRecordingData;
 import net.mt1006.mocap.api.v1.extension.actions.MocapAction;
@@ -47,8 +47,8 @@ public class MorphParticles implements MocapAction
 
 	@Override public Result execute(MocapActionContext ctx)
 	{
-		ResourceLocation id = ResourceLocation.tryParse(type);
-		ParticleType<?> particleType = id != null ? BuiltInRegistries.PARTICLE_TYPE.get(id) : null;
+		Identifier id = Identifier.tryParse(type);
+		ParticleType<?> particleType = id != null ? BuiltInRegistries.PARTICLE_TYPE.getValue(id) : null;
 		if (!(particleType instanceof SimpleParticleType particle)) { return Result.IGNORED; }
 
 		Vec3 newPos = ctx.getTransformer().transformPos(pos);

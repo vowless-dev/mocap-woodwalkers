@@ -24,6 +24,6 @@
 		"fabricloader": ">=0.16.0",
 		"java": ">=${java_version}",
 		"mocap": ">=1.5.4",
-		"walkers": ">=5.8"
+		"walkers": ">=8.4"
 	}
 }

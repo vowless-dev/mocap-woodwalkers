@@ -1,12 +1,12 @@
 package net.vowless.mocapwoodwalkers;
 
+import dev.tocraft.walkers.api.PlayerShape;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import net.mt1006.mocap.api.v1.extension.MocapExtension;
 import net.mt1006.mocap.api.v1.extension.actions.MocapAction;
 import org.jetbrains.annotations.Nullable;
-import tocraft.walkers.api.PlayerShape;
 
 import java.util.function.Supplier;
 

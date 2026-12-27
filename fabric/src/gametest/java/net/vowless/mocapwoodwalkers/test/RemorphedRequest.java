@@ -1,7 +1,7 @@
 package net.vowless.mocapwoodwalkers.test;
 
-import tocraft.remorphed.network.NetworkHandler;
-import tocraft.walkers.api.variant.ShapeType;
+import dev.tocraft.remorphed.network.NetworkHandler;
+import dev.tocraft.walkers.api.variant.ShapeType;
 
 /** Separate class, because Remorphed is optional. */
 public class RemorphedRequest

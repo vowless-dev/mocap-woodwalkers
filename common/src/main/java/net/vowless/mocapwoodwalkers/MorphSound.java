@@ -1,7 +1,7 @@
 package net.vowless.mocapwoodwalkers;
 
 import net.minecraft.core.Holder;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.Vec3;
@@ -20,7 +20,7 @@ public class MorphSound implements MocapAction
 
 	public MorphSound(Holder<SoundEvent> sound, SoundSource category, Vec3 pos, float volume, float pitch)
 	{
-		this.sound = sound.value().getLocation().toString();
+		this.sound = sound.value().location().toString();
 		this.category = category.getName();
 		this.pos = pos;
 		this.volume = volume;
@@ -47,7 +47,7 @@ public class MorphSound implements MocapAction
 
 	@Override public Result execute(MocapActionContext ctx)
 	{
-		ResourceLocation id = ResourceLocation.tryParse(sound);
+		Identifier id = Identifier.tryParse(sound);
 		if (id == null) { return Result.IGNORED; }
 
 		Vec3 newPos = ctx.getTransformer().transformPos(pos);
