@@ -1,8 +1,13 @@
 # Mocap Plus - Woodwalkers
 
-Makes [Woodwalkers](https://modrinth.com/mod/woodwalkers) and [Remorphed](https://modrinth.com/mod/remorphed) morphs show up in mocap recordings. Old recordings need to be redone.
+Makes [Woodwalkers](https://modrinth.com/mod/woodwalkers) and [Remorphed](https://modrinth.com/mod/remorphed) morphs show up in mocap recordings. Actors morph into the same mobs, with the same variants, sounds and abilities.
 
-Needs [Mocap Plus](https://modrinth.com/mod/mocap-plus) 1.5.4 and Woodwalkers. Only needed on the server.
+**How to use it**
+1. Install [Mocap Plus](https://modrinth.com/mod/mocap-plus), Woodwalkers and this addon
+2. Record with `/mocap record <name>` and stop with `/mocap stop`
+3. Play it with `/mocap play <name>`
+
+Only the server needs this addon. Recordings from before you installed it need to be redone.
 
 ## Building
 
