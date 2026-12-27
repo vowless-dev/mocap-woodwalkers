@@ -1,17 +1,9 @@
 package net.vowless.mocapwoodwalkers.test.harness;
 
-import com.mojang.blaze3d.platform.InputConstants;
-import com.mojang.blaze3d.platform.NativeImage;
-import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Options;
 import net.minecraft.client.Screenshot;
-import net.minecraft.client.gui.components.AbstractButton;
-import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.server.MinecraftServer;
-import org.lwjgl.glfw.GLFW;
 
 import java.io.File;
 import java.io.IOException;
@@ -27,7 +19,6 @@ public class ClientGameTestContext
 	private static final Object TICK_LOCK = new Object();
 	private static long ticks = 0;
 	private static int screenshotCounter = 0;
-	private final Input input = new Input();
 
 	static void onClientTick()
 	{
@@ -51,11 +42,6 @@ public class ClientGameTestContext
 	public TestWorldBuilder worldBuilder()
 	{
 		return new TestWorldBuilder(this);
-	}
-
-	public Input getInput()
-	{
-		return input;
 	}
 
 	public void waitTick()
@@ -102,12 +88,12 @@ public class ClientGameTestContext
 
 	public void waitForScreen(Class<? extends Screen> screen)
 	{
-		waitFor((minecraft) -> screen.isInstance(minecraft.screen), 200);
+		waitFor((minecraft) -> screen.isInstance(minecraft.gui.screen()), 200);
 	}
 
 	public void setScreen(Supplier<Screen> screen)
 	{
-		runOnClient((minecraft) -> minecraft.setScreen(screen.get()));
+		runOnClient((minecraft) -> minecraft.gui.setScreen(screen.get()));
 	}
 
 	public void runOnClient(Consumer<Minecraft> action)
@@ -134,112 +120,12 @@ public class ClientGameTestContext
 		{
 			File directory = new File(minecraft.gameDirectory, "screenshots");
 			directory.mkdirs();
-			try (NativeImage image = Screenshot.takeScreenshot(minecraft.getMainRenderTarget()))
+			File file = new File(directory, String.format("%04d_%s.png", screenshotCounter++, name));
+			Screenshot.takeScreenshot(minecraft.gameRenderer.mainRenderTarget(), (image) ->
 			{
-				image.writeToFile(new File(directory, String.format("%04d_%s.png", screenshotCounter++, name)));
-			}
-			catch (IOException e) { throw new RuntimeException(e); }
+				try (image) { image.writeToFile(file); }
+				catch (IOException e) { throw new RuntimeException(e); }
+			});
 		});
-	}
-
-	public void clickScreenButton(String translationKey)
-	{
-		boolean clicked = computeOnClient((minecraft) ->
-		{
-			if (minecraft.screen == null) { return false; }
-			for (GuiEventListener element : minecraft.screen.children())
-			{
-				if (element instanceof AbstractButton button && button.active && button.getMessage().getContents() instanceof TranslatableContents contents
-						&& contents.getKey().equals(translationKey))
-				{
-					button.onPress();
-					return true;
-				}
-			}
-			return false;
-		});
-		if (!clicked) { throw new AssertionError("Could not find button: " + translationKey); }
-	}
-
-	public class Input
-	{
-		private double cursorX = 0.0, cursorY = 0.0, heldX = 0.0, heldY = 0.0;
-
-		private InputConstants.Key getKey(Function<Options, KeyMapping> function)
-		{
-			return computeOnClient((minecraft) -> InputConstants.getKey(function.apply(minecraft.options).saveString()));
-		}
-
-		public void pressKey(int key)
-		{
-			runOnClient((minecraft) ->
-			{
-				long window = minecraft.getWindow().getWindow();
-				minecraft.keyboardHandler.keyPress(window, key, 0, GLFW.GLFW_PRESS, 0);
-				minecraft.keyboardHandler.keyPress(window, key, 0, GLFW.GLFW_RELEASE, 0);
-			});
-			waitTick();
-		}
-
-		public void pressKey(Function<Options, KeyMapping> function)
-		{
-			InputConstants.Key key = getKey(function);
-			runOnClient((minecraft) -> KeyMapping.click(key));
-			waitTick();
-		}
-
-		public void holdKeyFor(Function<Options, KeyMapping> function, int ticks)
-		{
-			InputConstants.Key key = getKey(function);
-			runOnClient((minecraft) -> KeyMapping.set(key, true));
-			waitTicks(ticks);
-			runOnClient((minecraft) -> KeyMapping.set(key, false));
-		}
-
-		public void typeChars(String text)
-		{
-			runOnClient((minecraft) -> text.chars().forEach((ch) -> minecraft.screen.charTyped((char)ch, 0)));
-			waitTick();
-		}
-
-		public void setCursorPos(double x, double y)
-		{
-			cursorX = x;
-			cursorY = y;
-		}
-
-		/** It's only used for the left button. */
-		public void holdMouse(int button)
-		{
-			heldX = cursorX;
-			heldY = cursorY;
-			runOnClient((minecraft) ->
-			{
-				double scale = minecraft.getWindow().getGuiScale();
-				minecraft.screen.mouseClicked(cursorX / scale, cursorY / scale, 0);
-				minecraft.screen.setDragging(true);
-			});
-		}
-
-		public void releaseMouse(int button)
-		{
-			runOnClient((minecraft) ->
-			{
-				double scale = minecraft.getWindow().getGuiScale();
-				minecraft.screen.mouseDragged(cursorX / scale, cursorY / scale, 0, (cursorX - heldX) / scale, (cursorY - heldY) / scale);
-				minecraft.screen.mouseReleased(cursorX / scale, cursorY / scale, 0);
-			});
-		}
-
-		public void pressMouse(int button)
-		{
-			runOnClient((minecraft) ->
-			{
-				double scale = minecraft.getWindow().getGuiScale();
-				minecraft.screen.mouseClicked(cursorX / scale, cursorY / scale, 0);
-				minecraft.screen.mouseReleased(cursorX / scale, cursorY / scale, 0);
-			});
-			waitTick();
-		}
 	}
 }

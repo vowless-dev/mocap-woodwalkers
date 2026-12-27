@@ -3,7 +3,6 @@ package net.vowless.mocapwoodwalkers.test.harness;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
@@ -42,13 +41,13 @@ public class TestWorldBuilder
 	public TestSingleplayerContext create()
 	{
 		String name = "test_" + System.currentTimeMillis() + "_" + worldCounter++;
-		LevelSettings levelSettings = new LevelSettings(name, GameType.CREATIVE, false, Difficulty.EASY,
-				settings.allowCommands, new GameRules(), WorldDataConfiguration.DEFAULT);
+		LevelSettings levelSettings = new LevelSettings(name, GameType.CREATIVE,
+				new LevelSettings.DifficultySettings(Difficulty.EASY, false, false), settings.allowCommands, WorldDataConfiguration.DEFAULT);
 
 		context.executeOnClient((minecraft) -> minecraft.createWorldOpenFlows().createFreshLevel(name, levelSettings, new WorldOptions(1, false, false),
-				(registries) -> registries.registryOrThrow(Registries.WORLD_PRESET).getHolderOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
+				(registries) -> registries.lookupOrThrow(Registries.WORLD_PRESET).getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(),
 				new TitleScreen()));
-		context.waitFor((minecraft) -> minecraft.level != null && minecraft.player != null && minecraft.screen == null, 2400);
+		context.waitFor((minecraft) -> minecraft.level != null && minecraft.player != null && minecraft.gui.screen() == null, 2400);
 		return new TestSingleplayerContext(context);
 	}
 }

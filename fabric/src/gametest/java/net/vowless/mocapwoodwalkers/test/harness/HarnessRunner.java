@@ -3,24 +3,23 @@ package net.vowless.mocapwoodwalkers.test.harness;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
-import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.Minecraft;
 import net.vowless.mocapwoodwalkers.test.WoodwalkersTest;
 
-/** Minimal replacement for the client game test API, which doesn't exist for this version of the game. */
+/** Minimal replacement for the client game test API, which doesn't exist on NeoForge. */
 public class HarnessRunner implements ClientModInitializer
 {
 	private static boolean started = false;
 
 	@Override public void onInitializeClient()
 	{
-		if (System.getProperty("fabric.client.gametest") == null && System.getenv("MOCAP_TEST") == null) { return; }
+		if (System.getenv("MOCAP_TEST") == null) { return; }
 
 		ServerTickEvents.END_SERVER_TICK.register(WoodwalkersTest::watch);
 		ClientTickEvents.END_CLIENT_TICK.register((minecraft) ->
 		{
 			ClientGameTestContext.onClientTick();
-			if (started || minecraft.screen == null || minecraft.getOverlay() != null) { return; }
+			if (started || minecraft.gui.screen() == null || minecraft.gui.overlay() != null) { return; }
 
 			started = true;
 			Thread thread = new Thread(HarnessRunner::runTests, "Test thread");
@@ -32,15 +31,11 @@ public class HarnessRunner implements ClientModInitializer
 	private static void runTests()
 	{
 		int exitCode = 0;
-		for (FabricClientGameTest test : FabricLoader.getInstance().getEntrypoints("fabric-client-gametest", FabricClientGameTest.class))
+		try { new WoodwalkersTest().runTest(new ClientGameTestContext()); }
+		catch (Throwable e)
 		{
-			try { test.runTest(new ClientGameTestContext()); }
-			catch (Throwable e)
-			{
-				e.printStackTrace();
-				exitCode = 1;
-				break;
-			}
+			e.printStackTrace();
+			exitCode = 1;
 		}
 		System.out.println("Tests finished with exit code " + exitCode);
 		System.out.flush();

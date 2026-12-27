@@ -1,7 +1,9 @@
 package net.vowless.mocapwoodwalkers;
 
+import dev.tocraft.walkers.api.PlayerShape;
+import dev.tocraft.walkers.impl.ShapeDataProvider;
+import net.minecraft.network.protocol.game.ClientboundEntityPositionSyncPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
-import net.minecraft.network.protocol.game.ClientboundTeleportEntityPacket;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerChunkCache;
@@ -9,8 +11,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
 import net.vowless.mocapwoodwalkers.mixin.EntityAccessor;
-import tocraft.walkers.api.PlayerShape;
-import tocraft.walkers.impl.ShapeDataProvider;
 
 import java.util.List;
 import java.util.Map;
@@ -58,16 +58,16 @@ public class ActorMorphs
 
 	private static void sendSizeAndPosition(ServerPlayer actor)
 	{
-		ServerChunkCache chunks = actor.serverLevel().getChunkSource();
+		ServerChunkCache chunks = actor.level().getChunkSource();
 		// clients calculate the size again when they receive the pose
-		chunks.broadcast(actor, new ClientboundSetEntityDataPacket(actor.getId(),
+		chunks.sendToTrackingPlayers(actor, new ClientboundSetEntityDataPacket(actor.getId(),
 				List.of(SynchedEntityData.DataValue.create(EntityAccessor.getPoseAccessor(), actor.getPose()))));
-		chunks.broadcast(actor, new ClientboundTeleportEntityPacket(actor));
+		chunks.sendToTrackingPlayers(actor, ClientboundEntityPositionSyncPacket.of(actor));
 	}
 
 	public static boolean isActor(ServerPlayer player)
 	{
-		return player.server.getPlayerList().getPlayer(player.getUUID()) != player;
+		return player.level().getServer().getPlayerList().getPlayer(player.getUUID()) != player;
 	}
 
 	/** Step sounds and attacks of the mob come from its own position. */

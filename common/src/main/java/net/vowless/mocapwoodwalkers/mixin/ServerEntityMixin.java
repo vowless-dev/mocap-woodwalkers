@@ -1,5 +1,6 @@
 package net.vowless.mocapwoodwalkers.mixin;
 
+import dev.tocraft.walkers.api.PlayerShape;
 import net.minecraft.server.level.ServerEntity;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -10,7 +11,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import tocraft.walkers.api.PlayerShape;
 
 /** Woodwalkers sends the morph to players who start seeing the actor, but not the right size. */
 @Mixin(ServerEntity.class)
